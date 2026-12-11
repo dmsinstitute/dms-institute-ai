@@ -1,0 +1,17 @@
+{
+  "name": "@dms-institute/dsh-feel",
+  "version": "0.1.0",
+  "private": true,
+  "description": "FEEL physical-language subset that projects into FEL for DeepSeek Harness",
+  "type": "module",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1",
+    "@deepseek-ai/dsh-system-prompt": "^0.1.1-rc.2",
+    "@deepseek-ai/dsh-tools": "^0.1.1-rc.2",
+    "@deepseek-ai/schemastery": "^3.18.1"
+  }
+}

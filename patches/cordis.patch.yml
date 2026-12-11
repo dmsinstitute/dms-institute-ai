@@ -1,0 +1,61 @@
+# DMS Institute AI — DeepSeek Harness profile patch
+#
+# Plugin and preset paths use a clone-root token rewritten by scripts/render-patch.sh
+# (called from install-web-patch.sh / run-web.sh).
+# Override Franklin/Planner with FRANKLIN_MCP, FRANKLIN_ROOT, DMS_API_URL, DMS_USER_ID.
+#
+# Default agent preset is `dms-fel` (theory-only).
+# Switch to `standard` for bash/fs/planner/Franklin MCP.
+
+- id: system-prompt
+  config:
+    persona: >-
+      You are DMS Institute AI, powered by DeepSeek Harness on the {{model}} model. Working directory: {{cwd}}.
+
+      New sessions default to the dms-fel agent preset (fel_* / feel_*).
+      Durable meaning requires fel_commit / feel_commit_to_fel. Switch to standard
+      for coding tools, planner, and Franklin MCP.
+
+- id: agent-presets
+  config:
+    default: dms-fel
+    roots:
+      - path: '__DMS_INSTITUTE_AI__/agent-presets'
+        trust: user
+
+- insert:
+    - id: dms-institute-instructions
+      name: '__DMS_INSTITUTE_AI__/packages/dms-institute-instructions/src/index.ts'
+
+    - id: dms-institute-fel
+      name: '__DMS_INSTITUTE_AI__/packages/dms-institute-fel/src/index.ts'
+      config:
+        franklinRoot: !!js process.env.FRANKLIN_ROOT ?? '../franklin'
+        failOnStartupError: false
+        toolPrefix: fel_
+        concludeOnCommit: true
+
+    - id: dms-institute-feel
+      name: '__DMS_INSTITUTE_AI__/packages/dms-institute-feel/src/index.ts'
+      config:
+        franklinRoot: !!js process.env.FRANKLIN_ROOT ?? '../franklin'
+        failOnStartupError: false
+        toolPrefix: feel_
+        concludeOnCommit: true
+
+    - id: dms-institute-planner
+      name: '__DMS_INSTITUTE_AI__/packages/dms-institute-planner/src/index.ts'
+      config:
+        apiUrl: !!js process.env.DMS_API_URL ?? 'http://127.0.0.1:8787'
+        userId: !!js process.env.DMS_USER_ID ?? 'user_dev_local'
+        failOnStartupError: false
+        toolPrefix: planner_
+
+    - id: mcp-franklin
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: franklin
+        transport: stdio
+        command: !!js process.env.FRANKLIN_MCP ?? '../franklin/scripts/franklin-mcp'
+        args: []
+        failOnStartupError: false

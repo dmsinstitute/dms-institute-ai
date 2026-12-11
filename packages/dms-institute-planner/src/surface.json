@@ -1,0 +1,267 @@
+{
+  "version": 1,
+  "base": "/api",
+  "auth": "X-User-Id header (plugin config userId)",
+  "domains": [
+    {
+      "id": "folders",
+      "label": "Folders",
+      "endpoints": [
+        { "method": "GET", "path": "/api/folders", "action": "list", "readOnly": true, "query": ["kind"], "description": "List folders; kind=task|note" },
+        { "method": "POST", "path": "/api/folders", "action": "create", "readOnly": false, "body": ["name", "parentId", "kind"], "description": "Create folder" },
+        { "method": "PATCH", "path": "/api/folders/{id}", "action": "update", "readOnly": false, "body": ["name", "parentId", "sortOrder"], "description": "Rename/move folder" },
+        { "method": "DELETE", "path": "/api/folders/{id}", "action": "delete", "readOnly": false, "description": "Delete folder tree (Inbox protected)" }
+      ]
+    },
+    {
+      "id": "tasks",
+      "label": "Tasks",
+      "endpoints": [
+        { "method": "GET", "path": "/api/tasks", "action": "list", "readOnly": true, "query": ["list", "folderId", "projectId", "contextId", "includeDescendants", "q", "status", "trash"], "description": "List/filter tasks (smart lists, filters, trash)" },
+        { "method": "POST", "path": "/api/tasks", "action": "create", "readOnly": false, "body": ["title", "description", "projectId", "folderId", "parentTaskId", "status", "priority", "estimatedMinutes", "dueAt"], "description": "Create task" },
+        { "method": "GET", "path": "/api/tasks/{id}", "action": "get", "readOnly": true, "description": "Get one task" },
+        { "method": "PATCH", "path": "/api/tasks/{id}", "action": "update", "readOnly": false, "description": "Update task fields" },
+        { "method": "POST", "path": "/api/tasks/{id}/complete", "action": "complete", "readOnly": false, "description": "Mark completed" },
+        { "method": "POST", "path": "/api/tasks/{id}/reopen", "action": "reopen", "readOnly": false, "description": "Reopen to todo" },
+        { "method": "POST", "path": "/api/tasks/{id}/archive", "action": "archive", "readOnly": false, "description": "Archive task" },
+        { "method": "DELETE", "path": "/api/tasks/{id}", "action": "delete", "readOnly": false, "description": "Soft-delete (trash)" },
+        { "method": "POST", "path": "/api/tasks/{id}/restore", "action": "restore", "readOnly": false, "description": "Restore from trash" },
+        { "method": "DELETE", "path": "/api/tasks/{id}/purge", "action": "purge", "readOnly": false, "description": "Hard-delete trashed task" },
+        { "method": "POST", "path": "/api/tasks/{id}/override", "action": "override", "readOnly": false, "body": ["reason"], "description": "Franklin generated-task override" }
+      ]
+    },
+    {
+      "id": "dependencies",
+      "label": "Task dependencies",
+      "endpoints": [
+        { "method": "GET", "path": "/api/dependencies", "action": "list", "readOnly": true, "query": ["projectId"], "description": "List dependencies" },
+        { "method": "POST", "path": "/api/dependencies", "action": "create", "readOnly": false, "body": ["predecessorId", "successorId"], "description": "Create dependency" },
+        { "method": "DELETE", "path": "/api/dependencies/{id}", "action": "delete", "readOnly": false, "description": "Remove dependency" }
+      ]
+    },
+    {
+      "id": "projects",
+      "label": "Projects",
+      "endpoints": [
+        { "method": "GET", "path": "/api/projects", "action": "list", "readOnly": true, "query": ["folderId", "contextId", "archived", "q"], "description": "List projects" },
+        { "method": "POST", "path": "/api/projects", "action": "create", "readOnly": false, "description": "Create project" },
+        { "method": "GET", "path": "/api/projects/{id}", "action": "get", "readOnly": true, "description": "Get project" },
+        { "method": "GET", "path": "/api/projects/{id}/timeline", "action": "timeline", "readOnly": true, "description": "Project timeline (tasks + blocks)" },
+        { "method": "GET", "path": "/api/projects/{id}/franklin", "action": "franklin", "readOnly": true, "description": "Franklin-linked task status" },
+        { "method": "POST", "path": "/api/projects/{id}/franklin/sync", "action": "franklin_sync", "readOnly": false, "body": ["snapshot", "force"], "description": "Sync from Franklin" },
+        { "method": "PATCH", "path": "/api/projects/{id}", "action": "update", "readOnly": false, "description": "Update project" },
+        { "method": "POST", "path": "/api/projects/{id}/archive", "action": "archive", "readOnly": false, "description": "Archive project" },
+        { "method": "POST", "path": "/api/projects/{id}/complete", "action": "complete", "readOnly": false, "description": "Complete project" },
+        { "method": "DELETE", "path": "/api/projects/{id}", "action": "delete", "readOnly": false, "description": "Delete project" }
+      ]
+    },
+    {
+      "id": "notes",
+      "label": "Notes",
+      "endpoints": [
+        { "method": "GET", "path": "/api/notes", "action": "list", "readOnly": true, "query": ["projectId", "folderId", "notebookId", "sectionId", "tagId", "q", "archived", "pinned", "fields"], "description": "List notes" },
+        { "method": "POST", "path": "/api/notes", "action": "create", "readOnly": false, "description": "Create note" },
+        { "method": "GET", "path": "/api/notes/{id}", "action": "get", "readOnly": true, "description": "Full note + links/tags" },
+        { "method": "PATCH", "path": "/api/notes/{id}", "action": "update", "readOnly": false, "description": "Update note" },
+        { "method": "DELETE", "path": "/api/notes/{id}", "action": "delete", "readOnly": false, "description": "Delete note" },
+        { "method": "POST", "path": "/api/notes/{id}/tags/{tagId}", "action": "tag_attach", "readOnly": false, "description": "Attach tag" },
+        { "method": "DELETE", "path": "/api/notes/{id}/tags/{tagId}", "action": "tag_detach", "readOnly": false, "description": "Detach tag" },
+        { "method": "POST", "path": "/api/notes/{id}/link-task", "action": "link_task", "readOnly": false, "body": ["taskId"], "description": "Link task to note" },
+        { "method": "DELETE", "path": "/api/notes/{id}/link-task/{taskId}", "action": "unlink_task", "readOnly": false, "description": "Unlink task" }
+      ]
+    },
+    {
+      "id": "note-tags",
+      "label": "Note tags",
+      "endpoints": [
+        { "method": "GET", "path": "/api/note-tags", "action": "list", "readOnly": true, "description": "List tags" },
+        { "method": "POST", "path": "/api/note-tags", "action": "create", "readOnly": false, "body": ["name", "color"], "description": "Create tag" },
+        { "method": "PATCH", "path": "/api/note-tags/{id}", "action": "update", "readOnly": false, "description": "Update tag" },
+        { "method": "DELETE", "path": "/api/note-tags/{id}", "action": "delete", "readOnly": false, "description": "Delete tag" }
+      ]
+    },
+    {
+      "id": "notebooks",
+      "label": "Notebooks",
+      "endpoints": [
+        { "method": "GET", "path": "/api/notebooks", "action": "list", "readOnly": true, "query": ["archived"], "description": "List notebooks" },
+        { "method": "POST", "path": "/api/notebooks", "action": "create", "readOnly": false, "description": "Create notebook" },
+        { "method": "PATCH", "path": "/api/notebooks/{id}", "action": "update", "readOnly": false, "description": "Update notebook" },
+        { "method": "DELETE", "path": "/api/notebooks/{id}", "action": "delete", "readOnly": false, "description": "Archive notebook" },
+        { "method": "GET", "path": "/api/notebooks/{id}/sections", "action": "sections", "readOnly": true, "description": "List sections in notebook" },
+        { "method": "GET", "path": "/api/note-sections", "action": "list_sections", "readOnly": true, "query": ["notebookId"], "description": "List note sections" },
+        { "method": "POST", "path": "/api/note-sections", "action": "create_section", "readOnly": false, "body": ["notebookId", "name"], "description": "Create section" },
+        { "method": "PATCH", "path": "/api/note-sections/{id}", "action": "update_section", "readOnly": false, "description": "Update section" },
+        { "method": "DELETE", "path": "/api/note-sections/{id}", "action": "delete_section", "readOnly": false, "description": "Delete section" }
+      ]
+    },
+    {
+      "id": "calendars",
+      "label": "Calendars",
+      "endpoints": [
+        { "method": "GET", "path": "/api/calendars", "action": "list", "readOnly": true, "description": "List calendars" },
+        { "method": "PATCH", "path": "/api/calendars/{id}", "action": "update", "readOnly": false, "body": ["isVisible", "name", "color", "agentPermission"], "description": "Update calendar (agentPermission: none|read|write)" }
+      ]
+    },
+    {
+      "id": "events",
+      "label": "Calendar events",
+      "endpoints": [
+        { "method": "GET", "path": "/api/events", "action": "list", "readOnly": true, "query": ["start", "end", "calendarId", "trash"], "description": "List events" },
+        { "method": "POST", "path": "/api/events", "action": "create", "readOnly": false, "description": "Create event" },
+        { "method": "PATCH", "path": "/api/events/{id}", "action": "update", "readOnly": false, "description": "Update event" },
+        { "method": "DELETE", "path": "/api/events/{id}", "action": "delete", "readOnly": false, "description": "Soft-delete event" },
+        { "method": "POST", "path": "/api/events/{id}/restore", "action": "restore", "readOnly": false, "description": "Restore event" },
+        { "method": "DELETE", "path": "/api/events/{id}/purge", "action": "purge", "readOnly": false, "description": "Hard-delete event" }
+      ]
+    },
+    {
+      "id": "planning-blocks",
+      "label": "Planning blocks",
+      "endpoints": [
+        { "method": "GET", "path": "/api/planning-blocks", "action": "list", "readOnly": true, "query": ["start", "end", "taskId"], "description": "List planning blocks" },
+        { "method": "POST", "path": "/api/planning-blocks", "action": "create", "readOnly": false, "body": ["taskId", "calendarId", "startTime", "endTime"], "description": "Schedule task" },
+        { "method": "PATCH", "path": "/api/planning-blocks/{id}", "action": "update", "readOnly": false, "description": "Move/reschedule block" },
+        { "method": "DELETE", "path": "/api/planning-blocks/{id}", "action": "delete", "readOnly": false, "description": "Unschedule (keep task)" },
+        { "method": "POST", "path": "/api/planning-blocks/{id}/complete", "action": "complete", "readOnly": false, "description": "Complete task + block" }
+      ]
+    },
+    {
+      "id": "reminders",
+      "label": "Reminders",
+      "endpoints": [
+        { "method": "GET", "path": "/api/reminders", "action": "list", "readOnly": true, "query": ["upcoming", "standalone"], "description": "List reminders" },
+        { "method": "POST", "path": "/api/reminders", "action": "create", "readOnly": false, "description": "Create reminder" },
+        { "method": "PATCH", "path": "/api/reminders/{id}", "action": "update", "readOnly": false, "description": "Update reminder" },
+        { "method": "POST", "path": "/api/reminders/{id}/snooze", "action": "snooze", "readOnly": false, "body": ["until", "minutes", "preset"], "description": "Snooze reminder" },
+        { "method": "DELETE", "path": "/api/reminders/{id}", "action": "delete", "readOnly": false, "description": "Delete reminder" }
+      ]
+    },
+    {
+      "id": "goals",
+      "label": "Goals",
+      "endpoints": [
+        { "method": "GET", "path": "/api/goals", "action": "list", "readOnly": true, "query": ["archived", "contextId"], "description": "List goals" },
+        { "method": "POST", "path": "/api/goals", "action": "create", "readOnly": false, "description": "Create goal" },
+        { "method": "GET", "path": "/api/goals/{id}", "action": "get", "readOnly": true, "description": "Get goal + projects" },
+        { "method": "PATCH", "path": "/api/goals/{id}", "action": "update", "readOnly": false, "description": "Update goal" },
+        { "method": "DELETE", "path": "/api/goals/{id}", "action": "delete", "readOnly": false, "description": "Delete goal" }
+      ]
+    },
+    {
+      "id": "contexts",
+      "label": "Contexts / life areas",
+      "endpoints": [
+        { "method": "GET", "path": "/api/contexts", "action": "list", "readOnly": true, "query": ["archived"], "description": "List contexts" },
+        { "method": "POST", "path": "/api/contexts", "action": "create", "readOnly": false, "description": "Create context" },
+        { "method": "GET", "path": "/api/contexts/{id}", "action": "get", "readOnly": true, "description": "Get context" },
+        { "method": "PATCH", "path": "/api/contexts/{id}", "action": "update", "readOnly": false, "description": "Update context" },
+        { "method": "DELETE", "path": "/api/contexts/{id}", "action": "delete", "readOnly": false, "description": "Soft-archive context" }
+      ]
+    },
+    {
+      "id": "search",
+      "label": "Search",
+      "endpoints": [
+        { "method": "GET", "path": "/api/search", "action": "search", "readOnly": true, "query": ["q"], "description": "Unified search across projects/tasks/notes/folders/events/blocks" }
+      ]
+    },
+    {
+      "id": "knowledge",
+      "label": "Knowledge wiki",
+      "endpoints": [
+        { "method": "GET", "path": "/api/knowledge/graph", "action": "graph", "readOnly": true, "query": ["focus"], "description": "Wiki graph" },
+        { "method": "POST", "path": "/api/knowledge/define", "action": "define", "readOnly": false, "body": ["term", "definition", "folderId", "sourceNoteId"], "description": "Define term" },
+        { "method": "POST", "path": "/api/knowledge/relate", "action": "relate", "readOnly": false, "body": ["fromNoteId", "toTitle", "label"], "description": "Relate notes" },
+        { "method": "GET", "path": "/api/knowledge/suggest", "action": "suggest", "readOnly": true, "query": ["q"], "description": "Title autocomplete" }
+      ]
+    },
+    {
+      "id": "flashcards",
+      "label": "Flashcards",
+      "endpoints": [
+        { "method": "GET", "path": "/api/flashcards/stats", "action": "stats", "readOnly": true, "description": "Flashcard stats" },
+        { "method": "GET", "path": "/api/flashcards/decks", "action": "list_decks", "readOnly": true, "description": "List decks" },
+        { "method": "POST", "path": "/api/flashcards/decks", "action": "create_deck", "readOnly": false, "description": "Create deck" },
+        { "method": "PATCH", "path": "/api/flashcards/decks/{id}", "action": "update_deck", "readOnly": false, "description": "Update deck" },
+        { "method": "DELETE", "path": "/api/flashcards/decks/{id}", "action": "delete_deck", "readOnly": false, "description": "Delete deck" },
+        { "method": "GET", "path": "/api/flashcards/cards", "action": "list_cards", "readOnly": true, "query": ["deckId", "noteId", "due"], "description": "List cards" },
+        { "method": "GET", "path": "/api/flashcards/due", "action": "due", "readOnly": true, "query": ["deckId", "limit"], "description": "Due review queue" },
+        { "method": "POST", "path": "/api/flashcards/cards", "action": "create_card", "readOnly": false, "description": "Create card" },
+        { "method": "PATCH", "path": "/api/flashcards/cards/{id}", "action": "update_card", "readOnly": false, "description": "Update card" },
+        { "method": "DELETE", "path": "/api/flashcards/cards/{id}", "action": "delete_card", "readOnly": false, "description": "Delete card" },
+        { "method": "POST", "path": "/api/flashcards/cards/{id}/review", "action": "review", "readOnly": false, "body": ["grade"], "description": "Review card (SM-2)" }
+      ]
+    },
+    {
+      "id": "time",
+      "label": "Time tracking",
+      "endpoints": [
+        { "method": "GET", "path": "/api/time/entries", "action": "list_entries", "readOnly": true, "query": ["taskId"], "description": "List time entries" },
+        { "method": "GET", "path": "/api/time/running", "action": "running", "readOnly": true, "description": "Running timers" },
+        { "method": "GET", "path": "/api/time/summary", "action": "summary", "readOnly": true, "description": "Per-task time summary" },
+        { "method": "GET", "path": "/api/time/report", "action": "report", "readOnly": true, "query": ["groupBy"], "description": "Time report day|week|project" },
+        { "method": "PATCH", "path": "/api/time/entries/{id}", "action": "update_entry", "readOnly": false, "description": "Edit time entry" },
+        { "method": "DELETE", "path": "/api/time/entries/{id}", "action": "delete_entry", "readOnly": false, "description": "Delete time entry" },
+        { "method": "POST", "path": "/api/time/start", "action": "start", "readOnly": false, "body": ["taskId"], "description": "Start timer" },
+        { "method": "POST", "path": "/api/time/stop", "action": "stop", "readOnly": false, "body": ["taskId", "note"], "description": "Stop timer" }
+      ]
+    },
+    {
+      "id": "analytics",
+      "label": "Analytics",
+      "endpoints": [
+        { "method": "GET", "path": "/api/analytics/summary", "action": "summary", "readOnly": true, "query": ["from", "to"], "description": "Completion/streak summary" }
+      ]
+    },
+    {
+      "id": "settings",
+      "label": "Settings",
+      "endpoints": [
+        { "method": "GET", "path": "/api/settings", "action": "get", "readOnly": true, "description": "User preferences" },
+        { "method": "PATCH", "path": "/api/settings", "action": "update", "readOnly": false, "description": "Update preferences" }
+      ]
+    },
+    {
+      "id": "collaboration",
+      "label": "Collaboration",
+      "endpoints": [
+        { "method": "GET", "path": "/api/collaboration/users", "action": "users", "readOnly": true, "description": "User directory" },
+        { "method": "GET", "path": "/api/collaboration/projects/{id}/members", "action": "members", "readOnly": true, "description": "Project members" },
+        { "method": "POST", "path": "/api/collaboration/projects/{id}/share", "action": "share", "readOnly": false, "description": "Enable share token" },
+        { "method": "POST", "path": "/api/collaboration/projects/{id}/unshare", "action": "unshare", "readOnly": false, "description": "Disable share" },
+        { "method": "POST", "path": "/api/collaboration/join/{token}", "action": "join", "readOnly": false, "description": "Join via token" },
+        { "method": "PATCH", "path": "/api/collaboration/tasks/{id}/assignee", "action": "assign", "readOnly": false, "body": ["assigneeUserId"], "description": "Assign task" }
+      ]
+    },
+    {
+      "id": "ai-scheduling",
+      "label": "AI scheduling",
+      "endpoints": [
+        { "method": "GET", "path": "/api/ai-scheduling/prefs", "action": "prefs", "readOnly": true, "description": "Scheduling prefs" },
+        { "method": "GET", "path": "/api/ai-scheduling/suggestions", "action": "suggestions", "readOnly": true, "query": ["days", "limit"], "description": "Schedule suggestions" },
+        { "method": "POST", "path": "/api/ai-scheduling/apply", "action": "apply", "readOnly": false, "body": ["suggestions"], "description": "Apply suggestions as blocks" },
+        { "method": "POST", "path": "/api/ai-scheduling/undo", "action": "undo", "readOnly": false, "body": ["blockIds"], "description": "Undo applied blocks" }
+      ]
+    },
+    {
+      "id": "integrations",
+      "label": "Integrations",
+      "endpoints": [
+        { "method": "GET", "path": "/api/integrations/google/status", "action": "google_status", "readOnly": true, "description": "Google calendar link status" },
+        { "method": "POST", "path": "/api/integrations/google/sync", "action": "google_sync", "readOnly": false, "query": ["start", "end"], "description": "Sync Google calendars" }
+      ]
+    },
+    {
+      "id": "notifications",
+      "label": "Devices / notifications",
+      "endpoints": [
+        { "method": "GET", "path": "/api/devices", "action": "list_devices", "readOnly": true, "description": "List devices" },
+        { "method": "POST", "path": "/api/devices", "action": "register_device", "readOnly": false, "description": "Register device" },
+        { "method": "DELETE", "path": "/api/devices/{id}", "action": "delete_device", "readOnly": false, "description": "Unregister device" },
+        { "method": "GET", "path": "/api/notifications/pending", "action": "pending", "readOnly": true, "description": "Pending notifications" },
+        { "method": "POST", "path": "/api/notifications/{id}/ack", "action": "ack", "readOnly": false, "description": "Ack notification" }
+      ]
+    }
+  ]
+}
